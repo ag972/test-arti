@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elets Slack — Weekly Activity Report</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --card: #21253a;
+      --border: #2e3350;
+      --accent: #5b6af5;
+      --accent2: #38c6a8;
+      --accent3: #f5a623;
+      --accent4: #e05c7a;
+      --text: #e4e7f0;
+      --muted: #7e87a8;
+      --tag-bg: #2b3060;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 0 48px;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #1a1d27 0%, #111525 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 36px 48px 28px;
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    .logo {
+      width: 52px; height: 52px;
+      background: var(--accent);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: 800; color: #fff; flex-shrink: 0;
+    }
+    .header-text h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.3px; }
+    .header-text p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--tag-bg); color: var(--accent);
+      border: 1px solid var(--accent); border-radius: 20px;
+      font-size: 0.75rem; font-weight: 600; padding: 3px 10px; margin-top: 8px;
+    }
+    .badge::before { content: "●"; font-size: 8px; }
+
+    /* ── Layout ── */
+    main { max-width: 1200px; margin: 0 auto; padding: 36px 48px 0; }
+    @media (max-width: 768px) { main { padding: 20px 16px 0; } header { padding: 24px 16px 20px; } }
+
+    /* ── Stats bar ── */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px; margin-bottom: 36px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .stat-card .num { font-size: 2rem; font-weight: 800; line-height: 1; }
+    .stat-card .label { color: var(--muted); font-size: 0.8rem; margin-top: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-card.blue .num { color: var(--accent); }
+    .stat-card.green .num { color: var(--accent2); }
+    .stat-card.orange .num { color: var(--accent3); }
+    .stat-card.red .num { color: var(--accent4); }
+
+    /* ── Section headers ── */
+    .section-title {
+      font-size: 1.05rem; font-weight: 700;
+      color: var(--text); margin-bottom: 16px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-title .icon {
+      width: 30px; height: 30px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+    }
+    .section-title .icon.blue  { background: rgba(91,106,245,.15); }
+    .section-title .icon.green { background: rgba(56,198,168,.15); }
+    .section-title .icon.orange{ background: rgba(245,166,35,.15); }
+    .section-title .icon.red   { background: rgba(224,92,122,.15); }
+
+    /* ── Grid ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 28px; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+    .card h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* ── Event chips ── */
+    .events-list { display: flex; flex-wrap: wrap; gap: 10px; }
+    .event-chip {
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+    }
+    .event-chip .ev-name { font-weight: 600; color: var(--text); }
+    .event-chip .ev-loc { color: var(--muted); font-size: 0.75rem; margin-top: 2px; }
+    .event-chip .ev-date {
+      display: inline-block; margin-top: 5px;
+      background: rgba(91,106,245,.2); color: var(--accent);
+      border-radius: 6px; font-size: 0.7rem; font-weight: 600; padding: 1px 7px;
+    }
+
+    /* ── Activity feed ── */
+    .feed { display: flex; flex-direction: column; gap: 12px; }
+    .feed-item {
+      display: flex; gap: 12px; align-items: flex-start;
+    }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--tag-bg);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 700; color: var(--accent); flex-shrink: 0;
+    }
+    .feed-content .name { font-size: 0.82rem; font-weight: 700; color: var(--accent2); }
+    .feed-content .channel { font-size: 0.72rem; color: var(--muted); }
+    .feed-content .msg { font-size: 0.83rem; color: var(--text); margin-top: 3px; line-height: 1.45; }
+
+    /* ── Pipeline table ── */
+    .pipeline { display: flex; flex-direction: column; gap: 8px; }
+    .pipeline-row {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface); border-radius: 8px; padding: 9px 12px;
+      font-size: 0.83rem;
+    }
+    .pipeline-row .company { flex: 1; font-weight: 600; }
+    .pipeline-row .status {
+      padding: 2px 9px; border-radius: 20px; font-size: 0.73rem; font-weight: 600;
+    }
+    .status.positive { background: rgba(56,198,168,.15); color: var(--accent2); }
+    .status.pipeline { background: rgba(91,106,245,.15); color: var(--accent); }
+    .status.meeting  { background: rgba(245,166,35,.15); color: var(--accent3); }
+
+    /* ── Marketing table ── */
+    .mkt-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    .mkt-table th { text-align: left; color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+    .mkt-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    .mkt-table tr:last-child td { border-bottom: none; }
+    .num-pill {
+      display: inline-block;
+      background: var(--tag-bg); border-radius: 6px;
+      padding: 1px 8px; font-weight: 700; min-width: 30px; text-align: center;
+    }
+
+    /* ── Sales metrics ── */
+    .sales-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+    .sales-metric {
+      background: var(--surface); border-radius: 10px; padding: 12px 14px; text-align: center;
+    }
+    .sales-metric .sval { font-size: 1.5rem; font-weight: 800; }
+    .sales-metric .slabel { color: var(--muted); font-size: 0.72rem; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.4px; }
+
+    /* ── Key meetings ── */
+    .meeting-list { display: flex; flex-direction: column; gap: 10px; }
+    .meeting-item {
+      background: var(--surface); border-radius: 10px; padding: 12px 14px;
+      border-left: 3px solid var(--accent);
+      font-size: 0.83rem;
+    }
+    .meeting-item.orange { border-left-color: var(--accent3); }
+    .meeting-item.green  { border-left-color: var(--accent2); }
+    .meeting-item .mt { font-weight: 700; color: var(--text); }
+    .meeting-item .md { color: var(--muted); margin-top: 3px; font-size: 0.78rem; }
+
+    /* ── Lead queries ── */
+    .query-list { display: flex; flex-direction: column; gap: 10px; }
+    .query-item {
+      background: var(--surface); border-radius: 10px; padding: 11px 14px; font-size: 0.82rem;
+    }
+    .query-item .qname { font-weight: 700; }
+    .query-item .qorg  { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+    .query-item .qevent { color: var(--accent3); font-size: 0.75rem; margin-top: 4px; }
+    .tag {
+      display: inline-block; border-radius: 6px; padding: 1px 8px;
+      font-size: 0.72rem; font-weight: 600;
+    }
+    .tag.bfsi  { background: rgba(91,106,245,.15); color: var(--accent); }
+    .tag.pharma{ background: rgba(56,198,168,.15); color: var(--accent2); }
+    .tag.dis   { background: rgba(245,166,35,.15); color: var(--accent3); }
+    .tag.edu   { background: rgba(224,92,122,.15); color: var(--accent4); }
+
+    /* ── Divider ── */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 8px 0 20px; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center; color: var(--muted); font-size: 0.78rem;
+      padding: 32px 48px 0; border-top: 1px solid var(--border); margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">E</div>
+  <div class="header-text">
+    <h1>Elets Slack — Weekly Activity Report</h1>
+    <p>Jun 16 – Jun 23, 2026 &nbsp;·&nbsp; Compiled from workspace channels</p>
+    <span class="badge">Live Snapshot</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- Stats bar -->
+  <div class="stats-bar">
+    <div class="stat-card blue">
+      <div class="num">8+</div>
+      <div class="label">Active Summits</div>
+    </div>
+    <div class="stat-card green">
+      <div class="num">50+</div>
+      <div class="label">Leads / Queries</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="num">15+</div>
+      <div class="label">Pipeline Companies</div>
+    </div>
+    <div class="stat-card red">
+      <div class="num">22</div>
+      <div class="label">Portal Posts (Jun 23)</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="num">11</div>
+      <div class="label">DL Calls (Jun 23)</div>
+    </div>
+    <div class="stat-card green">
+      <div class="num">₹18L</div>
+      <div class="label">June Revenue So Far</div>
+    </div>
+  </div>
+
+  <!-- Active Events -->
+  <div class="section-title"><span class="icon orange">🗓</span> Active Events This Week</div>
+  <div class="card" style="margin-bottom:28px">
+    <div class="events-list">
+      <div class="event-chip">
+        <div class="ev-name">Elets Digital Innovation Summit 2026</div>
+        <div class="ev-loc">Uttar Pradesh (Lucknow)</div>
+        <div class="ev-date">17 Jul 2026</div>
+      </div>
+      <div class="event-chip">
+        <div class="ev-name">7th BFSI GameChanger Summit 2026</div>
+        <div class="ev-loc">Goa</div>
+        <div class="ev-date">Upcoming</div>
+      </div>
+      <div class="event-chip">
+        <div class="ev-name">23rd Elets NBFC100 Tech Summit 2026</div>
+        <div class="ev-loc">Chennai</div>
+        <div class="ev-date">9 Jul 2026</div>
+      </div>
+      <div class="event-chip">
+        <div class="ev-name">India Pharma Expo 2027</div>
+        <div class="ev-loc">India</div>
+        <div class="ev-date">2027</div>
+      </div>
+      <div class="event-chip">
+        <div class="ev-name">36th / 37th World Education Summit</div>
+        <div class="ev-loc">New Delhi / Dubai</div>
+        <div class="ev-date">WES India</div>
+      </div>
+      <div class="event-chip">
+        <div class="ev-name">India Energy Expo 2026</div>
+        <div class="ev-loc">Hyderabad</div>
+        <div class="ev-date">18–19 Aug 2026</div>
+      </div>
+      <div class="event-chip">
+        <div class="ev-name">VGRC Souvenir — Vibrant Gujarat</div>
+        <div class="ev-loc">Gujarat</div>
+        <div class="ev-date">29–30 Jun 2026</div>
+      </div>
+      <div class="event-chip">
+        <div class="ev-name">World AI Summit</div>
+        <div class="ev-loc">India</div>
+        <div class="ev-date">Upcoming</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Activity + Pipeline -->
+  <div class="grid-2">
+    <!-- Key Meetings -->
+    <div class="card">
+      <h3>Key Meetings & MoMs</h3>
+      <div class="meeting-list">
+        <div class="meeting-item">
+          <div class="mt">Bureau Team Morning Meeting</div>
+          <div class="md">Jun 23 · Zoom · Deepali Kalra (MoM) — DIS follow-ups, VGRC, Energy Summit</div>
+        </div>
+        <div class="meeting-item green">
+          <div class="mt">Pharma Team Review</div>
+          <div class="md">Jun 22 · Ravi Sir, Anurag, Pharma Team — HubSpot hygiene, WhatsApp outreach SOP, ₹98L monthly target set</div>
+        </div>
+        <div class="meeting-item orange">
+          <div class="mt">Energy Summit Strategy</div>
+          <div class="md">Jun 23 · Ravi Sir + CRG team — Pitch refinement, targeting approach for companies</div>
+        </div>
+        <div class="meeting-item">
+          <div class="mt">MoRTH Meeting (Nijhum Rudra)</div>
+          <div class="md">Jun 23 · PS to MoS MoRTH Nikhil Saraswat — DIS invite + video interview discussed</div>
+        </div>
+        <div class="meeting-item green">
+          <div class="mt">Virtual Meeting: Skizzle Technolabs</div>
+          <div class="md">Jun 23 · DIS, Lucknow — Dossier & attendee list shared. MoM circulated.</div>
+        </div>
+        <div class="meeting-item orange">
+          <div class="mt">L&T Technology Services (Physical)</div>
+          <div class="md">Jun 22 · Shalini · Positive response for DIS UP</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pipeline -->
+    <div class="card">
+      <h3>World AI Summit — CRG Pipeline</h3>
+      <div class="pipeline">
+        <div class="pipeline-row"><span class="company">Sify Technologies</span><span class="status pipeline">In Pipeline</span></div>
+        <div class="pipeline-row"><span class="company">Google</span><span class="status pipeline">In Pipeline</span></div>
+        <div class="pipeline-row"><span class="company">AWS</span><span class="status pipeline">In Pipeline</span></div>
+        <div class="pipeline-row"><span class="company">Salesforce</span><span class="status pipeline">In Pipeline</span></div>
+        <div class="pipeline-row"><span class="company">Palo Alto Networks</span><span class="status pipeline">In Pipeline</span></div>
+        <div class="pipeline-row"><span class="company">Intel</span><span class="status pipeline">In Pipeline</span></div>
+        <div class="pipeline-row"><span class="company">Samsung</span><span class="status pipeline">In Pipeline</span></div>
+        <div class="pipeline-row"><span class="company">Tata Communications</span><span class="status pipeline">In Pipeline</span></div>
+        <div class="pipeline-row"><span class="company">Fortinet</span><span class="status pipeline">In Pipeline</span></div>
+        <div class="pipeline-row"><span class="company">Hitachi</span><span class="status pipeline">In Pipeline</span></div>
+        <div class="pipeline-row"><span class="company">Commvault</span><span class="status pipeline">In Pipeline</span></div>
+        <div class="pipeline-row"><span class="company">OpenText</span><span class="status pipeline">In Pipeline</span></div>
+        <div class="pipeline-row"><span class="company">Tech Mahindra</span><span class="status pipeline">In Pipeline</span></div>
+        <div class="pipeline-row"><span class="company">TVS Electronics</span><span class="status pipeline">In Pipeline</span></div>
+        <div class="pipeline-row"><span class="company">Uneecops</span><span class="status pipeline">In Pipeline</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIS UP Positives + DL Sales -->
+  <div class="grid-2">
+    <div class="card">
+      <h3>DIS UP — Positive Leads (Jun 22–23)</h3>
+      <div class="pipeline">
+        <div class="pipeline-row"><span class="company">Addverb</span><span class="status positive">Positive</span></div>
+        <div class="pipeline-row"><span class="company">Hewlett Packard Enterprise</span><span class="status positive">Positive</span></div>
+        <div class="pipeline-row"><span class="company">IDFC FIRST Bank</span><span class="status positive">Positive</span></div>
+        <div class="pipeline-row"><span class="company">Intel Solutions & Services</span><span class="status positive">Positive</span></div>
+        <div class="pipeline-row"><span class="company">L&T Technology Services</span><span class="status positive">Positive</span></div>
+        <div class="pipeline-row"><span class="company">Pinnacle Teleservices</span><span class="status positive">Positive</span></div>
+        <div class="pipeline-row"><span class="company">Acme Digitek Solutions</span><span class="status meeting">Mtg 24 Jun</span></div>
+        <div class="pipeline-row"><span class="company">Prosix Softron</span><span class="status meeting">Mtg 24 Jun</span></div>
+        <div class="pipeline-row"><span class="company">ACP IT Solutions</span><span class="status meeting">Mtg 25 Jun</span></div>
+        <div class="pipeline-row"><span class="company">Minitek Systems</span><span class="status meeting">Mtg 25 Jun</span></div>
+      </div>
+    </div>
+
+    <!-- DL Sales Team -->
+    <div class="card">
+      <h3>DL Sales Team — Jun 22–23 Metrics</h3>
+      <div style="margin-bottom:16px">
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.4px">Jun 23 Totals</div>
+        <div class="sales-grid">
+          <div class="sales-metric"><div class="sval" style="color:var(--accent)">11</div><div class="slabel">Calls</div></div>
+          <div class="sales-metric"><div class="sval" style="color:var(--accent2)">3</div><div class="slabel">Connected</div></div>
+          <div class="sales-metric"><div class="sval" style="color:var(--accent3)">29</div><div class="slabel">Emails</div></div>
+          <div class="sales-metric"><div class="sval" style="color:var(--accent4)">4</div><div class="slabel">Meetings</div></div>
+        </div>
+      </div>
+      <hr class="divider"/>
+      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.4px">Jun 22 Totals</div>
+      <div class="sales-grid">
+        <div class="sales-metric"><div class="sval" style="color:var(--accent)">8</div><div class="slabel">Calls</div></div>
+        <div class="sales-metric"><div class="sval" style="color:var(--accent2)">6</div><div class="slabel">Connected</div></div>
+        <div class="sales-metric"><div class="sval" style="color:var(--accent3)">32</div><div class="slabel">Emails</div></div>
+        <div class="sales-metric"><div class="sval" style="color:var(--accent4)">1</div><div class="slabel">Meetings</div></div>
+      </div>
+      <hr class="divider"/>
+      <div style="font-size:0.82rem;color:var(--muted);line-height:1.5">
+        <strong style="color:var(--text)">Top performer:</strong> Krishna Kumar Singh (100% connect rate, 4 meetings Jun 23)<br/>
+        <strong style="color:var(--text)">Revenue (June):</strong> <span style="color:var(--accent3)">₹18 Lakhs</span> vs ₹98L team target
+      </div>
+    </div>
+  </div>
+
+  <!-- Digital Marketing + Recent Queries -->
+  <div class="grid-2">
+    <div class="card">
+      <h3>Digital Marketing — Jun 23 Portal Posts</h3>
+      <table class="mkt-table">
+        <thead>
+          <tr><th>Team Member</th><th>Role</th><th>Posts</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Kaanchi Chawla</td><td>Edit</td><td><span class="num-pill" style="color:var(--accent3)">6</span></td></tr>
+          <tr><td>Vishwas Sinha</td><td>Edit</td><td><span class="num-pill">2</span></td></tr>
+          <tr><td>Nishu Singh</td><td>SEO</td><td><span class="num-pill" style="color:var(--accent2)">9</span></td></tr>
+          <tr><td>Prerna</td><td>SEO</td><td><span class="num-pill">5</span></td></tr>
+          <tr><td>Others (Edit)</td><td>—</td><td><span class="num-pill" style="color:var(--muted)">0</span></td></tr>
+        </tbody>
+      </table>
+      <hr class="divider"/>
+      <div style="font-size:0.8rem;color:var(--muted)">
+        Platforms covered: <span style="color:var(--text)">LinkedIn · Facebook · Instagram · X (Twitter) · YouTube</span><br/>
+        Brands: <span style="color:var(--text)">eGov · Digital Learning (DL) · BFSI · India Pharma Expo</span>
+      </div>
+    </div>
+
+    <!-- Recent Incoming Queries -->
+    <div class="card">
+      <h3>Recent Incoming Leads & Queries</h3>
+      <div class="query-list">
+        <div class="query-item">
+          <div class="qname">Anil Varma <span class="tag bfsi">BFSI</span></div>
+          <div class="qorg">CTO · Multi Commodity Exchange Clearing Corp.</div>
+          <div class="qevent">7th BFSI GameChanger Summit 2026 · Goa</div>
+        </div>
+        <div class="query-item">
+          <div class="qname">Manojkumar Phate <span class="tag bfsi">BFSI</span></div>
+          <div class="qorg">VP IT · Axis Bank</div>
+          <div class="qevent">7th BFSI GameChanger Summit · Exhibition</div>
+        </div>
+        <div class="query-item">
+          <div class="qname">Reuben Richard <span class="tag bfsi">BFSI</span></div>
+          <div class="qorg">Head of Strategy · Aspire (SPI Group)</div>
+          <div class="qevent">23rd Elets NBFC100 Tech Summit · Chennai</div>
+        </div>
+        <div class="query-item">
+          <div class="qname">Sandeep Siddhu <span class="tag pharma">Pharma</span></div>
+          <div class="qorg">CEO · DoneHai.com · Ghaziabad</div>
+          <div class="qevent">India Pharma Expo 2027 · Exhibitor</div>
+        </div>
+        <div class="query-item">
+          <div class="qname">Abinash Jaiswal <span class="tag dis">DIS</span></div>
+          <div class="qorg">Founder & CEO · IconX CFO Advisors · Kolkata</div>
+          <div class="qevent">DIS 2026 · Uttar Pradesh · Partner</div>
+        </div>
+        <div class="query-item">
+          <div class="qname">Ajinkya Raut <span class="tag edu">Education</span></div>
+          <div class="qorg">Student · Pune</div>
+          <div class="qevent">36th World Education Summit · Speaker</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Team Activity Feed -->
+  <div class="section-title" style="margin-top:8px"><span class="icon blue">💬</span> Team Activity Highlights</div>
+  <div class="card" style="margin-bottom:28px">
+    <div class="feed">
+      <div class="feed-item">
+        <div class="avatar">TK</div>
+        <div class="feed-content">
+          <div class="name">Tanisha Kapoor <span class="tag dis">DIS</span></div>
+          <div class="channel">#egov_crg_group · Jun 23</div>
+          <div class="msg">50+ calls, 20+ emails for DIS Lucknow. Scheduled 4 virtual meetings (24–25 Jun). Virtual meeting with Skizzle Technolabs held; MoM shared.</div>
+        </div>
+      </div>
+      <div class="feed-item">
+        <div class="avatar">DP</div>
+        <div class="feed-content">
+          <div class="name">Drishti Pahwa <span class="tag bfsi">World AI</span></div>
+          <div class="channel">#egov_crg_group · Jun 23</div>
+          <div class="msg">Fresh outreach on high-priority companies. Attended Energy Summit strategy meeting. Followed up with TCIL — scheduling meeting.</div>
+        </div>
+      </div>
+      <div class="feed-item">
+        <div class="avatar">NR</div>
+        <div class="feed-content">
+          <div class="name">Nijhum Rudra <span class="tag dis">Bureau</span></div>
+          <div class="channel">#elets-state-central-team · Jun 23</div>
+          <div class="msg">MoRTH visit: met PS to MoS (Nikhil Saraswat), tried to meet JS Udit Agrawal — mtg scheduled Fri. Confirmed calls with KK Singh & Sushil Pal (MeitY) Thursday.</div>
+        </div>
+      </div>
+      <div class="feed-item">
+        <div class="avatar">RV</div>
+        <div class="feed-content">
+          <div class="name">Rinki Verma <span class="tag edu">DL Team</span></div>
+          <div class="channel">#dl-team-work-update · Jun 23</div>
+          <div class="msg">WES India planning, website review, email sequencing testing, HubSpot workflow optimization.</div>
+        </div>
+      </div>
+      <div class="feed-item">
+        <div class="avatar">AA</div>
+        <div class="feed-content">
+          <div class="name">Ayush Agarwal <span class="tag edu">DL Team</span></div>
+          <div class="channel">#dl-team-work-update · Jun 23</div>
+          <div class="msg">Validated email sequencing automation, reworked personal sequencing sheet, WES India strategy meeting, HubSpot dashboard customization, LinkedIn outreach drafts.</div>
+        </div>
+      </div>
+      <div class="feed-item">
+        <div class="avatar">EF</div>
+        <div class="feed-content">
+          <div class="name">Elma Fatima <span class="tag dis">VGRC</span></div>
+          <div class="channel">#vgrc-2026 · Jun 23</div>
+          <div class="msg">VMC Commissioner's designed file approved. Requesting cover design options for MD review tomorrow (priority).</div>
+        </div>
+      </div>
+      <div class="feed-item">
+        <div class="avatar">RS</div>
+        <div class="feed-content">
+          <div class="name">Ritika Srivastava</div>
+          <div class="channel">#dis-up · Jun 23</div>
+          <div class="msg">Speaker flyer updates requested: Sameer Verma image update, Maninder Aggarwal to front row, Balkar Singh senior to Sameer Verma.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action items -->
+  <div class="section-title"><span class="icon green">✅</span> Key Action Points (Carried Forward)</div>
+  <div class="card" style="margin-bottom:0">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;font-size:0.83rem">
+      <div style="background:var(--surface);border-radius:8px;padding:12px 14px">
+        🗓 <strong>Jun 24</strong> — Finalize cover design options for VGRC (MD review)
+      </div>
+      <div style="background:var(--surface);border-radius:8px;padding:12px 14px">
+        📞 <strong>Jun 26 (Fri)</strong> — Meet MoRTH JS Udit Agrawal (Nijhum)
+      </div>
+      <div style="background:var(--surface);border-radius:8px;padding:12px 14px">
+        📞 <strong>Thu 5:10 PM</strong> — Call with Sushil Pal, JS MeitY (Nijhum)
+      </div>
+      <div style="background:var(--surface);border-radius:8px;padding:12px 14px">
+        📞 <strong>Thu 5:30 PM</strong> — Call with KK Singh, JS MeitY (Nijhum)
+      </div>
+      <div style="background:var(--surface);border-radius:8px;padding:12px 14px">
+        🤝 Operationalize 8–10 meetings/person/day (Global BD team)
+      </div>
+      <div style="background:var(--surface);border-radius:8px;padding:12px 14px">
+        📊 Pharma team: 20 personalized WhatsApp msgs/day (avoid blocking)
+      </div>
+      <div style="background:var(--surface);border-radius:8px;padding:12px 14px">
+        🏗 Finalize HRIDC Railway Summit revised date (Sep wk 3)
+      </div>
+      <div style="background:var(--surface);border-radius:8px;padding:12px 14px">
+        💰 Pharma team to drive toward ₹98L monthly target (₹18L done)
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Generated by Claude Code · Elets Slack Workspace · Data: Jun 16–23, 2026
+</footer>
+
+</body>
+</html>
